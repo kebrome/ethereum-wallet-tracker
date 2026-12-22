@@ -1,34 +1,65 @@
 # Ethereum Wallet Transaction Tracker
 
-A small Python CLI that retrieves recent public transactions for an Ethereum wallet, validates the response, stores records in SQLite, and reports basic activity.
+A Python command-line utility for retrieving recent public Ethereum wallet transactions from Blockscout, validating and normalizing the response, storing records in SQLite, and summarizing wallet activity.
 
-## Features
-- Uses the public Blockscout Ethereum API; no API key required.
-- Validates Ethereum addresses and transaction values.
-- Stores transactions in SQLite with transaction hashes as unique keys.
-- Reports incoming/outgoing counts and ETH totals.
-- Includes unit tests with no live API dependency.
+## Capabilities
 
-## Requirements
-Python 3.10+ and an internet connection for live lookups. No third-party packages.
+- Validate Ethereum wallet addresses.
+- Retrieve the latest page of normal transactions from the public Blockscout API.
+- Normalize transaction hashes, addresses, timestamps, and ETH values.
+- Convert values from Wei to ETH using Python's `Decimal`.
+- Persist transaction records in SQLite, using transaction hashes to avoid duplicate rows.
+- Summarize incoming and outgoing transaction counts and ETH values.
+- Run unit tests without making live API requests.
+
+## Technology
+
+- Python 3.10+
+- Ethereum public transaction data
+- Blockscout API
+- SQLite
+- Python standard library
+
+No third-party Python packages or API key are required.
 
 ## Run
+
+From the repository root:
+
 ```bash
 python main.py 0x0000000000000000000000000000000000000000
 ```
-Replace the zero address with a wallet address you want to inspect.
 
-Choose a database file:
+Replace the example address with the public Ethereum address you want to inspect.
+
+To choose a different SQLite database file:
+
 ```bash
 python main.py 0x0000000000000000000000000000000000000000 --db data/wallets.sqlite3
 ```
 
-## Tests
+A live lookup requires an internet connection and availability of the public Blockscout API.
+
+## Run tests
+
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Scope and limitations
-The tool fetches the latest page of normal transactions returned by Blockscout; it does not scan complete wallet history. It does not currently include token transfers, internal transactions, NFT activity, or gas-fee calculations. Public API availability and rate limits are outside this project's control.
+The tests cover address validation, Wei-to-ETH conversion, database persistence, duplicate handling, and wallet summaries. They use local test data and do not require network access.
 
-Ethereum addresses and transaction history are public. The program never requests private keys or seed phrases and cannot send transactions.
+## Data model
+
+The `transactions` table stores:
+
+- Transaction hash and wallet address
+- Block number and timestamp
+- Sender and recipient addresses
+- Value in Wei and ETH
+- Transaction status
+
+## Scope and limitations
+
+The tracker retrieves the latest page of normal transactions returned by Blockscout. It does not currently paginate through a wallet's complete history or include token transfers, internal transactions, NFT activity, or gas-fee calculations. API availability and rate limits are outside the application's control.
+
+The tool only reads public blockchain data. It never asks for private keys or seed phrases and cannot sign or send transactions.
